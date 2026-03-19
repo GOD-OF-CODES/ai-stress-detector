@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Assessment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-2">Exam Anxiety Assessment</h2>
+                <p class="text-center text-muted mb-1">Answer each question honestly. Your responses are confidential.</p>
+                <p class="text-center text-primary fw-semibold small mb-3" id="sectionLabel">Section A: Exam Anxiety Assessment</p>
+
+                <!-- Progress Bar -->
+                <div class="progress mb-3" style="height: 8px;">
+                    <div class="progress-bar bg-primary" id="progressBar" role="progressbar" style="width: 0%"></div>
+                </div>
+                <p class="text-center text-muted small mb-4" id="progressText">Question 1 of 15</p>
+
+                <form id="assessmentForm">
+                    {% set ns = namespace(step=0) %}
+                    {% for section in questionnaire.sections %}
+                    {% for q in section.questions %}
+                    <div class="question-step" style="display: none;">
+                        <h5 class="mb-3">{{ q.text }}</h5>
+                        <p class="text-muted small mb-3">{{ section.scale.labels[0] }} (1) &mdash; {{ section.scale.labels[-1] }} (5)</p>
+                        <div class="d-flex flex-column gap-2">
+                            {% for label in section.scale.labels %}
+                            <label class="likert-option">
+                                <input type="radio" name="q{{ q.id }}" value="{{ loop.index }}" required>
+                                <span class="likert-label">
+                                    <span class="likert-number">{{ loop.index }}</span>
+                                    {{ label }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% set ns.step = ns.step + 1 %}
+                    {% endfor %}
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" class="btn btn-outline-secondary" id="prevBtn" disabled>
+                            &larr; Previous
+                        </button>
+                        <button type="button" class="btn btn-primary" id="nextBtn">
+                            Next &rarr;
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/questionnaire.js') }}"></script>
+{% endblock %}

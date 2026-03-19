@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <h2 class="fw-bold">About ExamEase AI</h2>
+        <p class="lead">An AI-powered tool that helps students understand and manage exam-related anxiety.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-semibold">How It Works</h5>
+                <ol>
+                    <li class="mb-2"><strong>Questionnaire:</strong> Answer 15 validated questions about your exam anxiety across cognitive, somatic, worry, and behavioral dimensions.</li>
+                    <li class="mb-2"><strong>Free Text (Optional):</strong> Describe your feelings in your own words for deeper NLP-based analysis.</li>
+                    <li class="mb-2"><strong>AI Analysis:</strong> A machine learning model combines your questionnaire scores with natural language processing of your text response to predict your anxiety level.</li>
+                    <li class="mb-2"><strong>Results:</strong> View your predicted anxiety level (low, moderate, high, or severe) with detailed breakdowns and personalized recommendations.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-semibold">Technology</h5>
+                <ul>
+                    <li><strong>Backend:</strong> Python / Flask</li>
+                    <li><strong>NLP:</strong> TextBlob sentiment analysis + anxiety keyword detection</li>
+                    <li><strong>ML Model:</strong> Scikit-learn classifier trained on synthetic exam anxiety data</li>
+                    <li><strong>Scoring:</strong> Weighted combination of questionnaire scores (70%), sentiment (20%), and keyword analysis (10%)</li>
+                    <li><strong>Visualization:</strong> Chart.js for interactive result charts</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="fw-semibold">Disclaimer</h5>
+                <p class="mb-0">This tool is for <strong>educational purposes only</strong> and is not a substitute for professional mental health assessment or treatment. If you are experiencing significant anxiety, please reach out to a qualified mental health professional or your institution's counseling services.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

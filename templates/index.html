@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5">
+    <h1 class="display-4 fw-bold text-primary mb-3">AI-Based Exam Anxiety Detector</h1>
+    <p class="lead text-muted mb-4">
+        Understand your exam anxiety levels with our AI-powered assessment tool.<br>
+        Get personalized insights and recommendations to manage exam stress.
+    </p>
+    <a href="/assess" class="btn btn-primary btn-lg px-5 py-3 shadow">Start Assessment</a>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <div class="feature-icon mb-3">📋</div>
+                <h5 class="card-title">Validated Questionnaire</h5>
+                <p class="card-text text-muted">Based on the Westside Test Anxiety Scale — a research-backed assessment used in academic studies.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <div class="feature-icon mb-3">🤖</div>
+                <h5 class="card-title">AI-Powered Analysis</h5>
+                <p class="card-text text-muted">NLP sentiment analysis and machine learning classify your anxiety level with confidence scoring.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4">
+            <div class="card-body">
+                <div class="feature-icon mb-3">💡</div>
+                <h5 class="card-title">Personalized Insights</h5>
+                <p class="card-text text-muted">Get detailed visualizations and tailored recommendations to manage your exam anxiety.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    <small class="text-muted">
+        <strong>Disclaimer:</strong> This tool is for educational purposes only and is not a substitute for professional mental health advice.
+    </small>
+</div>
+{% endblock %}

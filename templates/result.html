@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Your Results{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 text-center">
+        <h2 class="fw-bold">Your Assessment Results</h2>
+        <p class="text-muted">Assessment #{{ assessment.id }} &mdash; {{ assessment.timestamp }}</p>
+    </div>
+</div>
+
+<!-- Anxiety Level Banner -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm level-card level-{{ assessment.predicted_level }}">
+            <div class="card-body text-center py-4">
+                <h5 class="text-uppercase fw-semibold mb-1">Predicted Anxiety Level</h5>
+                <h2 class="fw-bold display-5 mb-2 level-label">{{ assessment.predicted_level | capitalize }}</h2>
+                <div class="d-flex justify-content-center gap-4">
+                    <div>
+                        <small class="text-muted d-block">Combined Score</small>
+                        <span class="fw-bold fs-4">{{ "%.1f" | format(assessment.combined_score) }}/100</span>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block">Model Confidence</small>
+                        <span class="fw-bold fs-4">{{ "%.0f" | format(assessment.model_confidence * 100) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Sub-Scale Breakdown</div>
+            <div class="card-body">
+                <canvas id="subScoreChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Score Gauge</div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="gaugeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Question Scores -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Question-by-Question Scores</div>
+            <div class="card-body">
+                <canvas id="questionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- NLP Analysis (if free text was provided) -->
+{% if assessment.free_text_response %}
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Text Analysis</div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Sentiment Polarity</small>
+                        <span class="fw-bold fs-5">{{ "%.2f" | format(assessment.nlp_sentiment_score) }}</span>
+                        <small class="d-block text-muted">(-1 negative &rarr; +1 positive)</small>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">Anxiety Keywords Found</small>
+                        <span class="fw-bold fs-5">{{ assessment.nlp_anxiety_keywords_count }}</span>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-1 fw-semibold">Your response:</p>
+                <p class="text-muted fst-italic">"{{ assessment.free_text_response }}"</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recommendations -->
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Personalized Recommendations</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for rec in assessment.recommendations %}
+                    <li class="list-group-item border-0 ps-0">&#10003; {{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback -->
+<div class="row mb-4">
+    <div class="col-md-6 mx-auto text-center">
+        <p class="fw-semibold mb-2">Was this assessment helpful?</p>
+        <div class="d-flex justify-content-center gap-2" id="feedbackBtns">
+            <button class="btn btn-outline-success btn-sm" onclick="sendFeedback(true)">Yes, helpful</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="sendFeedback(false)">Not really</button>
+        </div>
+        <p class="text-success mt-2 d-none" id="feedbackThanks">Thanks for your feedback!</p>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <a href="/assess" class="btn btn-primary me-2">Take Another Assessment</a>
+        <a href="/history" class="btn btn-outline-secondary">View History</a>
+    </div>
+</div>
+
+<!-- Pass data to JS -->
+<script>
+    const assessmentData = {
+        id: {{ assessment.id }},
+        combinedScore: {{ assessment.combined_score }},
+        predictedLevel: "{{ assessment.predicted_level }}",
+        questionnaireScores: {{ assessment.questionnaire_scores | tojson }},
+        subScores: {{ assessment.sub_scores | tojson }},
+        totalScore: {{ assessment.total_questionnaire_score }},
+        confidence: {{ assessment.model_confidence }}
+    };
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    function sendFeedback(helpful) {
+        fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ assessment_id: assessmentData.id, helpful: helpful })
+        }).then(() => {
+            document.getElementById('feedbackBtns').classList.add('d-none');
+            document.getElementById('feedbackThanks').classList.remove('d-none');
+        });
+    }
+</script>
+{% endblock %}

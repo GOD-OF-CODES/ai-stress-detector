@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Free Text Response{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="text-center mb-2">Share Your Thoughts</h2>
+                <p class="text-center text-muted mb-4">
+                    Optionally describe your feelings about exams. Our AI will analyze your response for additional insights.
+                </p>
+
+                <!-- Progress indicator -->
+                <div class="progress mb-4" style="height: 8px;">
+                    <div class="progress-bar bg-primary" role="progressbar" style="width: 100%"></div>
+                </div>
+
+                {% for prompt in prompts %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ prompt }}</label>
+                    {% if loop.first %}
+                    <textarea class="form-control" id="freeText" rows="5"
+                              placeholder="Write freely about how you feel..."></textarea>
+                    <div class="d-flex justify-content-between mt-1">
+                        <small class="text-muted">This step is optional</small>
+                        <small class="text-muted"><span id="wordCount">0</span> words</small>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="/assess" class="btn btn-outline-secondary">&larr; Back to Questions</a>
+                    <div>
+                        <button class="btn btn-outline-secondary me-2" id="skipBtn">Skip & Submit</button>
+                        <button class="btn btn-primary" id="submitBtn">Analyze & Submit</button>
+                    </div>
+                </div>
+
+                <!-- Loading overlay -->
+                <div id="loadingOverlay" style="display: none;" class="text-center mt-4">
+                    <div class="spinner-border text-primary mb-2" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted">Analyzing your responses with AI...</p>
+                </div>
+
+                <!-- Error display -->
+                <div id="errorMessage" class="alert alert-danger mt-3" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var textarea = document.getElementById('freeText');
+    var wordCountEl = document.getElementById('wordCount');
+    var submitBtn = document.getElementById('submitBtn');
+    var skipBtn = document.getElementById('skipBtn');
+    var loadingOverlay = document.getElementById('loadingOverlay');
+    var errorMessage = document.getElementById('errorMessage');
+
+    textarea.addEventListener('input', function () {
+        var text = this.value.trim();
+        var words = text ? text.split(/\s+/).length : 0;
+        wordCountEl.textContent = words;
+    });
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+        loadingOverlay.style.display = 'none';
+        submitBtn.disabled = false;
+        skipBtn.disabled = false;
+    }
+
+    function submitAssessment(includeFreeText) {
+        var answersStr = sessionStorage.getItem('answers');
+        if (!answersStr) {
+            showError('No questionnaire answers found. Please start the assessment again.');
+            return;
+        }
+
+        var answers = JSON.parse(answersStr);
+        if (!Array.isArray(answers) || answers.length !== 15) {
+            showError('Incomplete answers detected. Please retake the questionnaire.');
+            return;
+        }
+
+        var freeText = includeFreeText ? textarea.value.trim() : '';
+
+        errorMessage.style.display = 'none';
+        loadingOverlay.style.display = 'block';
+        submitBtn.disabled = true;
+        skipBtn.disabled = true;
+
+        fetch('/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answers: answers, free_text: freeText })
+        })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+            if (data.redirect) {
+                sessionStorage.removeItem('answers');
+                window.location.href = data.redirect;
+            } else {
+                showError(data.error || 'An unknown error occurred.');
+            }
+        })
+        .catch(function () {
+            showError('Network error. Please check your connection and try again.');
+        });
+    }
+
+    submitBtn.addEventListener('click', function () { submitAssessment(true); });
+    skipBtn.addEventListener('click', function () { submitAssessment(false); });
+});
+</script>
+{% endblock %}

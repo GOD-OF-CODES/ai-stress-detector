@@ -1,0 +1,41 @@
+{
+  "project": "AI Based Exam Anxiety Detector",
+  "description": "A Flask web app that detects exam anxiety using NLP text analysis and a validated questionnaire with ML-based classification.",
+  "tasks": [
+    {
+      "id": 1,
+      "name": "Project Setup & Core Backend",
+      "status": "pass",
+      "files": ["requirements.txt", "config.py", "schema.sql", "app.py", "data/questionnaire.json", "templates/base.html", "templates/index.html"],
+      "pass_criteria": "python app.py starts server, landing page loads at localhost:5000"
+    },
+    {
+      "id": 2,
+      "name": "Questionnaire UI & Form Logic",
+      "status": "pass",
+      "files": ["templates/questionnaire.html", "templates/freetext.html", "static/js/questionnaire.js", "static/css/style.css"],
+      "pass_criteria": "Can navigate through all 15 questions + free-text page, form submits data"
+    },
+    {
+      "id": 3,
+      "name": "NLP + Scoring Engine",
+      "status": "pass",
+      "files": ["nlp/__init__.py", "nlp/analyzer.py", "utils/__init__.py", "utils/scoring.py"],
+      "pass_criteria": "Given sample input, returns correct anxiety level + recommendations"
+    },
+    {
+      "id": 4,
+      "name": "ML Model (Lightweight)",
+      "status": "pass",
+      "files": ["generate_dataset.py", "train_model.py", "ml/__init__.py", "ml/predictor.py"],
+      "pass_criteria": "Model trains in <30s, .pkl files <5MB total, prediction returns a level"
+    },
+    {
+      "id": 5,
+      "name": "Results Dashboard & Integration",
+      "status": "pass",
+      "files": ["templates/result.html", "templates/history.html", "templates/about.html", "static/js/charts.js"],
+      "pass_criteria": "Full end-to-end flow works (questionnaire -> submit -> results with charts)"
+    }
+  ]
+}

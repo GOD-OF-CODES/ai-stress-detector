@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Assessment History{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="fw-bold">Assessment History</h2>
+        <p class="text-muted">Your previous assessments from this session.</p>
+    </div>
+</div>
+
+{% if assessments %}
+<!-- Trend Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Score Trend</div>
+            <div class="card-body">
+                <canvas id="trendChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Combined Score</th>
+                                <th>Level</th>
+                                <th>Confidence</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in assessments %}
+                            <tr>
+                                <td>{{ a.id }}</td>
+                                <td>{{ a.timestamp }}</td>
+                                <td>{{ "%.1f" | format(a.combined_score) }}/100</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if a.predicted_level == 'low' else 'warning' if a.predicted_level == 'moderate' else 'danger' if a.predicted_level == 'high' else 'dark' }}">
+                                        {{ a.predicted_level | capitalize }}
+                                    </span>
+                                </td>
+                                <td>{{ "%.0f" | format(a.model_confidence * 100) }}%</td>
+                                <td><a href="/result/{{ a.id }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const historyData = {{ assessments | tojson }};
+</script>
+{% else %}
+<div class="row">
+    <div class="col-md-6 mx-auto text-center py-5">
+        <p class="text-muted fs-5">No assessments yet.</p>
+        <a href="/assess" class="btn btn-primary">Take Your First Assessment</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if assessments %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endif %}
+{% endblock %}

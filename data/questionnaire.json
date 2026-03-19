@@ -1,0 +1,46 @@
+{
+  "sections": [
+    {
+      "id": "A",
+      "title": "Exam Anxiety Assessment",
+      "description": "Rate how much each statement applies to you (1 = Not at all, 5 = Extremely)",
+      "questions": [
+        {"id": 1, "text": "I lose sleep worrying about upcoming exams.", "reverse": false},
+        {"id": 2, "text": "During exams, I find myself thinking about the consequences of failing.", "reverse": false},
+        {"id": 3, "text": "I feel my heart racing when I sit down to take an exam.", "reverse": false},
+        {"id": 4, "text": "I have difficulty concentrating during exams because of anxiety.", "reverse": false},
+        {"id": 5, "text": "I feel confident in my ability to perform well on exams.", "reverse": true},
+        {"id": 6, "text": "I experience physical symptoms (sweating, nausea, headache) before exams.", "reverse": false},
+        {"id": 7, "text": "I tend to freeze up on exam questions even when I know the material.", "reverse": false},
+        {"id": 8, "text": "I compare myself negatively to other students during exams.", "reverse": false},
+        {"id": 9, "text": "After an exam, I dwell on questions I may have answered incorrectly.", "reverse": false},
+        {"id": 10, "text": "The thought of an upcoming exam makes me feel overwhelmed.", "reverse": false}
+      ],
+      "scale": {"min": 1, "max": 5, "labels": ["Not at all", "Slightly", "Moderately", "Very much", "Extremely"]}
+    },
+    {
+      "id": "B",
+      "title": "Study & Lifestyle Habits",
+      "description": "Rate the following about your exam preparation habits",
+      "questions": [
+        {"id": 11, "text": "I tend to procrastinate on exam preparation.", "reverse": false},
+        {"id": 12, "text": "My sleep quality is poor during exam periods.", "reverse": false},
+        {"id": 13, "text": "I skip meals or eat poorly when preparing for exams.", "reverse": false},
+        {"id": 14, "text": "I use relaxation techniques to manage exam stress.", "reverse": true},
+        {"id": 15, "text": "I feel confident in the subjects I am being examined on.", "reverse": true}
+      ],
+      "scale": {"min": 1, "max": 5, "labels": ["Not at all", "Slightly", "Moderately", "Very much", "Extremely"]}
+    }
+  ],
+  "free_text_prompts": [
+    "Describe how you feel when you think about your upcoming exams.",
+    "What thoughts go through your mind the night before an important exam?"
+  ],
+  "sub_score_mapping": {
+    "cognitive": [2, 4, 7, 8],
+    "somatic": [3, 6],
+    "worry": [1, 9, 10],
+    "behavioral": [11, 12, 13, 14, 15]
+  },
+  "reverse_scored_items": [5, 14, 15]
+}
